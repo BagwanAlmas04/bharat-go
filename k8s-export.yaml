@@ -1,0 +1,247 @@
+apiVersion: v1
+items:
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "2"
+    creationTimestamp: "2027-01-01T13:51:57Z"
+    generation: 5
+    labels:
+      app: bharatgo
+    name: bharatgo
+    namespace: default
+    resourceVersion: "2604"
+    uid: 9f69a88d-6f23-4e82-b12e-56bd4d49b302
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 2
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: bharatgo
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        labels:
+          app: bharatgo
+      spec:
+        containers:
+        - image: almas06/bharatgo:v1
+          imagePullPolicy: IfNotPresent
+          name: bharatgo
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 32Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 2
+    conditions:
+    - lastTransitionTime: "2027-01-01T13:51:57Z"
+      lastUpdateTime: "2027-01-01T13:52:04Z"
+      message: ReplicaSet "bharatgo-7ddd6b5c7b" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    - lastTransitionTime: "2027-01-01T17:35:14Z"
+      lastUpdateTime: "2027-01-01T17:35:14Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    observedGeneration: 5
+    readyReplicas: 2
+    replicas: 2
+    terminatingReplicas: 0
+    updatedReplicas: 2
+- apiVersion: v1
+  kind: Service
+  metadata:
+    creationTimestamp: "2027-01-01T14:16:31Z"
+    labels:
+      app: bharatgo
+    name: bharatgo
+    namespace: default
+    resourceVersion: "1528"
+    uid: 5ce90bf1-8e61-475e-a928-5eedd1f160c9
+  spec:
+    clusterIP: 10.43.162.47
+    clusterIPs:
+    - 10.43.162.47
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - port: 80
+      protocol: TCP
+      targetPort: 80
+    selector:
+      app: bharatgo
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    creationTimestamp: "2027-01-01T14:16:31Z"
+    finalizers:
+    - service.kubernetes.io/load-balancer-cleanup
+    labels:
+      app: bharatgo
+    name: bharatgo-lb
+    namespace: default
+    resourceVersion: "2427"
+    uid: 2e6189da-f7a2-45ef-b41e-fce169e376b1
+  spec:
+    allocateLoadBalancerNodePorts: true
+    clusterIP: 10.43.185.51
+    clusterIPs:
+    - 10.43.185.51
+    externalTrafficPolicy: Cluster
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - nodePort: 31281
+      port: 8081
+      protocol: TCP
+      targetPort: 80
+    selector:
+      app: bharatgo
+    sessionAffinity: None
+    type: LoadBalancer
+  status:
+    loadBalancer:
+      ingress:
+      - ip: 172.31.2.229
+        ipMode: VIP
+- apiVersion: v1
+  kind: Service
+  metadata:
+    creationTimestamp: "2027-01-01T13:51:28Z"
+    labels:
+      component: apiserver
+      provider: kubernetes
+    name: kubernetes
+    namespace: default
+    resourceVersion: "211"
+    uid: 04192cb0-7f58-4d99-b056-8730798caa54
+  spec:
+    clusterIP: 10.43.0.1
+    clusterIPs:
+    - 10.43.0.1
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: https
+      port: 443
+      protocol: TCP
+      targetPort: 6443
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: networking.k8s.io/v1
+  kind: Ingress
+  metadata:
+    creationTimestamp: "2027-01-01T14:16:31Z"
+    generation: 1
+    name: bharatgo
+    namespace: default
+    resourceVersion: "1548"
+    uid: 00524c72-d514-4698-abde-64f3812c89e4
+  spec:
+    ingressClassName: traefik
+    rules:
+    - http:
+        paths:
+        - backend:
+            service:
+              name: bharatgo
+              port:
+                number: 80
+          path: /
+          pathType: Prefix
+  status:
+    loadBalancer:
+      ingress:
+      - ip: 172.31.2.229
+- apiVersion: autoscaling/v2
+  kind: HorizontalPodAutoscaler
+  metadata:
+    creationTimestamp: "2027-01-01T14:16:32Z"
+    generation: 1
+    name: bharatgo
+    namespace: default
+    resourceVersion: "2631"
+    uid: 5e769b5b-4ac1-4bd1-baed-755db24d417f
+  spec:
+    maxReplicas: 5
+    metrics:
+    - resource:
+        name: cpu
+        target:
+          averageUtilization: 20
+          type: Utilization
+      type: Resource
+    minReplicas: 2
+    scaleTargetRef:
+      apiVersion: apps/v1
+      kind: Deployment
+      name: bharatgo
+  status:
+    conditions:
+    - lastTransitionTime: "2027-01-01T14:16:32Z"
+      message: recommended size matches current size
+      reason: ReadyForNewScale
+      status: "True"
+      type: AbleToScale
+    - lastTransitionTime: "2027-01-01T17:35:47Z"
+      message: the HPA was able to successfully calculate a replica count from cpu
+        resource utilization (percentage of request)
+      reason: ValidMetricFound
+      status: "True"
+      type: ScalingActive
+    - lastTransitionTime: "2027-01-01T17:40:02Z"
+      message: the desired replica count is less than the minimum replica count
+      reason: TooFewReplicas
+      status: "True"
+      type: ScalingLimited
+    - lastTransitionTime: "2027-01-01T14:29:32Z"
+      message: the HPA controller did not scale the workload to zero
+      reason: NotScaledToZero
+      status: "False"
+      type: ScaledToZero
+    currentMetrics:
+    - resource:
+        current:
+          averageUtilization: 0
+          averageValue: "0"
+        name: cpu
+      type: Resource
+    currentReplicas: 2
+    desiredReplicas: 2
+    lastScaleTime: "2027-01-01T17:40:02Z"
+    observedGeneration: 1
+kind: List
+metadata:
+  resourceVersion: ""
